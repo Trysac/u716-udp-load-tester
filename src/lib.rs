@@ -1,36 +1,27 @@
-// The README is the crate documentation, so its usage example runs as a doc test.
-#![doc = include_str!("../README.md")]
+//! UDP load testing utility with rate profiles, loss measurement, and echo server.
 #![warn(missing_docs)]
+#![warn(clippy::all, clippy::pedantic)]
+#![forbid(unsafe_code)]
 
-use std::fmt;
+/// Command line interface for the load tester and echo server.
+pub mod cli;
+mod echo_server;
+mod error;
+mod header;
+mod impairment;
+mod jitter;
+mod profile;
+mod report;
+mod target;
+mod tracker;
+mod util;
 
-/// Why an input was rejected.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum Error {
-    /// The input is empty or holds only whitespace.
-    Blank,
-}
-
-impl fmt::Display for Error {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Blank => f.write_str("input is blank"),
-        }
-    }
-}
-
-impl std::error::Error for Error {}
-
-/// Trims surrounding whitespace and lower-cases the text.
-///
-/// # Errors
-///
-/// Returns [`Error::Blank`] when nothing is left after trimming, instead of an empty string.
-pub fn normalize(input: &str) -> Result<String, Error> {
-    let trimmed = input.trim();
-    if trimmed.is_empty() {
-        return Err(Error::Blank);
-    }
-    Ok(trimmed.to_lowercase())
-}
+pub use echo_server::EchoServer;
+pub use error::{HeaderError, TargetError};
+pub use header::Header;
+pub use impairment::Impairment;
+pub use jitter::Jitter;
+pub use profile::Profile;
+pub use report::{Report, RttHistogram};
+pub use target::Target;
+pub use tracker::Tracker;

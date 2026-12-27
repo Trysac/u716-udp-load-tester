@@ -1,31 +1,32 @@
 # Architecture
 
-## Purpose
+## Overview
 
-`trysac-udp-load-tester` is a small, dependency-free Rust library: Sends UDP traffic with rate profiles and measures loss, reordering, duplicates and round-trip percentiles against an echo server
+`udp-load-tester` is a Rust library and CLI for UDP load testing. It sends datagrams with a configurable rate profile and measures delivery quality by analyzing echoed datagrams.
 
-## Shape
+## Components
 
-```text
-caller code --> crate udp_load_tester (src/lib.rs)
-                    |
-                    +-- pure functions, no I/O, no global mutable state
-                    +-- private modules under src/ (optional)
-```
+- `Profile` (src/profile.rs): Defines how many datagrams should be sent at any given time. Pure function `sends_due(elapsed)` returns cumulative count.
+- `Header` (src/header.rs): Fixed-size 28-byte header with magic `ULT1`, run ID, sequence, send time. Encoded as big-endian.
+- `Tracker` (src/tracker.rs): Tracks sent/received counts, duplicates, reordering, late arrivals, and loss (after a timeout). Uses in-memory sets/maps.
+- `EchoServer` (src/echo_server.rs): UDP server that echoes datagrams and can apply impairments (drop, duplicate, delay) using a deterministic PRNG seeded by the user.
+- `Impairment` (src/impairment.rs): Configuration for impairments.
+- `Target` (src/target.rs): Represents a target address with authorization and rate limit checking.
+- `Report` (src/report.rs): Aggregates results, computes RTT percentiles using a logarithmic histogram, and serializes to JSON.
+- `RttHistogram` (src/report.rs): Histogram with relative error <1% for RTT approximations.
+- `cli` (src/cli.rs): Command line interface with `run` and `echo` subcommands.
+- `main.rs`: Thin binary wrapper that delegates to `cli::run`.
 
-- **Public API**: every `pub` item reachable from `src/lib.rs`. Private modules and `pub(crate)` items
-  may change without a major version.
-- **Errors**: invalid input returns `Err` with the crate's `Error` enum (`#[non_exhaustive]`, so new
-  variants are not breaking). The library never panics on input, prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept a trait (`std::io::Read` or a small custom
-  one) instead of opening resources, and record the choice in an ADR.
-- **Safety**: `unsafe` code is forbidden by the crate's lints.
+## Design decisions
 
-## Quality contract
+- Standard library only for networking, threading, and time; `serde_json` for JSON serialization.
+- Deterministic impairments via xorshift64* PRNG.
+- Rate profiles are pure functions of elapsed time, enabling testability without sleeping.
+- Target validation restricts to loopback/private by default, with explicit override.
+- Report JSON is stable (schema version 1) and deterministic for given inputs.
 
-`scripts/check` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+## Testing
 
-## Decisions
+Unit tests in each module verify core logic. Integration tests in `tests/` exercise the public API, property tests with `proptest` validate profile, tracker, and histogram properties. CLI tests spawn the built binary and check exit codes and output.
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+See `docs/TESTING.md` for commands.
