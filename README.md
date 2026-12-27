@@ -28,7 +28,7 @@ cd u716-udp-load-tester
 cargo build --release
 ```
 
-The crate is `trysac-udp-load-tester` (library `udp_load_tester`). The CLI binary is `udp-load-tester`.
+The crate and the CLI binary are `trysac-udp-load-tester` (library `udp_load_tester`).
 
 ## Usage
 
@@ -52,7 +52,7 @@ fn main() {
 Start an echo server on a given address:
 
 ```bash
-udp-load-tester echo --listen 127.0.0.1:9000
+trysac-udp-load-tester echo --listen 127.0.0.1:9000
 ```
 
 This prints the actual bound address (useful when using port `0`).
@@ -62,7 +62,7 @@ This prints the actual bound address (useful when using port `0`).
 Run a load test against an echo server:
 
 ```bash
-udp-load-tester run --target 127.0.0.1:9000 --rate 1000 --seconds 5 --max-loss 1%
+trysac-udp-load-tester run --target 127.0.0.1:9000 --rate 1000 --seconds 5 --max-loss 1%
 ```
 
 If the measured loss exceeds `max-loss`, the command exits with code 1.
@@ -70,7 +70,7 @@ If the measured loss exceeds `max-loss`, the command exits with code 1.
 For non-loopback/private targets, pass `--authorized`:
 
 ```bash
-udp-load-tester run --target 192.0.2.10:9000 --rate 1000 --seconds 5 --authorized
+trysac-udp-load-tester run --target 192.0.2.10:9000 --rate 1000 --seconds 5 --authorized
 ```
 
 The maximum allowed rate is 1,000,000 packets per second. `--seconds` must be a finite number in `(0, 86400]`. `--max-loss` accepts a number, optionally suffixed with `%`. Exit codes: 0 success, 1 loss limit breach, 2 CLI error.

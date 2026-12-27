@@ -7,8 +7,8 @@ use udp_load_tester::{EchoServer, Impairment};
 
 const BIN: &str = env!("CARGO_BIN_EXE_trysac-udp-load-tester");
 const RUN_COMMAND: &str =
-    "udp-load-tester run --target 127.0.0.1:9000 --rate 1000 --seconds 5 --max-loss 1%";
-const ECHO_COMMAND: &str = "udp-load-tester echo --listen 127.0.0.1:0";
+    "trysac-udp-load-tester run --target 127.0.0.1:9000 --rate 1000 --seconds 5 --max-loss 1%";
+const ECHO_COMMAND: &str = "trysac-udp-load-tester echo --listen 127.0.0.1:0";
 
 fn command_args(command_line: &str) -> Vec<&str> {
     command_line.split_whitespace().skip(1).collect()

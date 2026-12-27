@@ -119,7 +119,7 @@ pub fn run(
 ) -> i32 {
     let mut iter = args.into_iter();
     let Some(command) = iter.next() else {
-        let _ = writeln!(stderr, "usage: udp-load-tester <run|echo> [options]");
+        let _ = writeln!(stderr, "usage: trysac-udp-load-tester <run|echo> [options]");
         return 2;
     };
     let rest: Vec<String> = iter.collect();
